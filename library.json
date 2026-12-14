@@ -1,5 +1,5 @@
 {
-    "name": "ESP32AlpacaDevices",
+    "name": "ESP32AlpacaServer",
     "version": "1.0.0",
     "description": "ESP32 based ASCOM Alpaca Server for TS Board",
     "keywords": "ascom, alpaca, esp32, dome, safetymonitor, switch",
@@ -23,13 +23,11 @@
     "dependencies": [
         {
             "owner": "mathieucarbou",
-            "name": "ESPAsyncWebServer",
-            "version": "^3.6.0"
+            "name": "ESPAsyncWebServer"
         },
         {
             "owner": "bblanchon",
-            "name": "ArduinoJson",
-            "version": "^7.3.0"
+            "name": "ArduinoJson"
         },
         {
             "name": "SLog",
