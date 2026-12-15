@@ -25,6 +25,7 @@ private:
 	bool _slewing = false;
 
     void _alpacaPutAbortSlew(AsyncWebServerRequest *request);
+    //      putAction throw MethodNotImplementedException
     void _alpacaPutCloseShutter(AsyncWebServerRequest *request);
     void _alpacaPutFindHome(AsyncWebServerRequest *request);
     void _alpacaPutOpenShutter(AsyncWebServerRequest *request);
@@ -49,6 +50,8 @@ private:
 	void _alpacaGetSlaved(AsyncWebServerRequest *request);
 	void _alpacaPutSlaved(AsyncWebServerRequest *request);
 	void _alpacaGetSlewing(AsyncWebServerRequest *request);
+
+    void _alpacaGetDeviceState(AsyncWebServerRequest *request);
 
 #ifdef ALPACA_DOME_PUT_ACTION_IMPLEMENTED
     void AlpacaPutAction(AsyncWebServerRequest *request);

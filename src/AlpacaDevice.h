@@ -35,7 +35,7 @@ protected:
 
     uint32_t _service_counter = 0;
 
-    // bool _isconnected = false;
+    bool _isconnecting = false;
 
     void Begin();
     // common functions
@@ -57,6 +57,11 @@ protected:
 
     virtual void AlpacaGetConnected(AsyncWebServerRequest *request);
     virtual void AlpacaPutConnected(AsyncWebServerRequest *request);
+
+    virtual void AlpacaPutConnect(AsyncWebServerRequest *request);          // V3 requirement
+    virtual void AlpacaPutDisconnect(AsyncWebServerRequest *request);       // V3 requirement
+    virtual void AlpacaGetConnecting(AsyncWebServerRequest *request);       // V3 requirement
+
     void AlpacaGetDescription(AsyncWebServerRequest *request);
     void AlpacaGetDriverInfo(AsyncWebServerRequest *request);
     void AlpacaGetDriverVersion(AsyncWebServerRequest *request);

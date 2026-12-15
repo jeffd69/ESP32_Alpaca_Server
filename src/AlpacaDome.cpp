@@ -68,6 +68,29 @@
         this->createCallBack(LHF(_alpacaGetSlaved ), HTTP_GET, "slaved");
         this->createCallBack(LHF(_alpacaPutSlaved ), HTTP_PUT, "slaved");
         this->createCallBack(LHF(_alpacaGetSlewing ), HTTP_GET, "slewing");
+
+        this->createCallBack(LHF(_alpacaGetDeviceState ), HTTP_GET, "devicestate");
+    }
+
+    void AlpacaDome::_alpacaGetDeviceState(AsyncWebServerRequest *request)
+    {
+        DBG_DEVICE_GET_DEVICESTATE
+        _service_counter++;
+        uint32_t client_idx = 0;
+        char _state[512];
+        _alpaca_server->RspStatusClear(_rsp_status);
+
+        if ((client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kStrict)) == 0)
+            MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
+
+        snprintf(_state, sizeof(_state), "{\"ShutterStatus\":%i,\"Slewing\":%s,\"timestamp\":%lu}", (int)_shutter_state, (_slewing ? "true":"false"), millis());
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, _state, JsonValue_t::kAsJsonStringValue);
+        DBG_END
+        return;
+
+    mycatch:
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status);
+        DBG_END
     }
 
     void AlpacaDome::_alpacaPutAbortSlew(AsyncWebServerRequest *request)
