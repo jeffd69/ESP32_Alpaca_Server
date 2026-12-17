@@ -43,19 +43,69 @@
     {
         AlpacaDevice::RegisterCallbacks();
 
-        this->createCallBack(LHF(_alpacaGetMaxSwitch), HTTP_GET, "maxswitch");
+        this->createCallBack(LHF(_alpacaGetCanAsync), HTTP_GET, "canasync");                        // V3
+        this->createCallBack(LHF(_alpacaPutCancelAsync), HTTP_PUT, "cancelasync");                  // V3
         this->createCallBack(LHF(_alpacaGetCanWrite), HTTP_GET, "canwrite");
         this->createCallBack(LHF(_alpacaGetSwitch), HTTP_GET, "getswitch");
         this->createCallBack(LHF(_alpacaGetSwitchDescription), HTTP_GET, "getswitchdescription");
         this->createCallBack(LHF(_alpacaGetSwitchName), HTTP_GET, "getswitchname");
         this->createCallBack(LHF(_alpacaGetSwitchValue), HTTP_GET, "getswitchvalue");
-        this->createCallBack(LHF(_alpacaGetMinSwitchValue), HTTP_GET, "minswitchvalue");
         this->createCallBack(LHF(_alpacaGetMaxSwitchValue), HTTP_GET, "maxswitchvalue");
-        this->createCallBack(LHF(_alpacaGetSwitchStep), HTTP_GET, "switchstep");
-
+        this->createCallBack(LHF(_alpacaGetMinSwitchValue), HTTP_GET, "minswitchvalue");
+        this->createCallBack(LHF(_alpacaPutSetAsync), HTTP_PUT, "setasync");                        // V3
+        this->createCallBack(LHF(_alpacaPutSetAsyncValue), HTTP_PUT, "setasyncvalue");              // V3
         this->createCallBack(LHF(_alpacaPutSetSwitch), HTTP_PUT, "setswitch");
         this->createCallBack(LHF(_alpacaPutSetSwitchName), HTTP_PUT, "setswitchname");
         this->createCallBack(LHF(_alpacaPutSetSwitchValue), HTTP_PUT, "setswitchvalue");
+        this->createCallBack(LHF(_alpacaGetStateChangeComplete), HTTP_GET, "statechangecomplete");  // V3
+        this->createCallBack(LHF(_alpacaGetSwitchStep), HTTP_GET, "switchstep");
+        this->createCallBack(LHF(_alpacaGetDeviceState ), HTTP_GET, "devicestate");                 // V3
+
+        /*
+        E.g. For a Switch device with four controllable switches, the DeviceState property names would be:
+        •GetSwitch0, GetSwitch1, GetSwitch2, GetSwitch3
+        •GetSwitchValue0, GetSwitchValue1, GetSwitchValue2, GetSwitchValue3
+        •StateChangeComplete0, StateChangeComplete1, StateChangeComplete2, StateChangeComplete3
+        timestamp
+        */
+
+        this->createCallBack(LHF(_alpacaGetMaxSwitch), HTTP_GET, "maxswitch");
+
+    }
+
+    void AlpacaSwitch::_alpacaGetDeviceState(AsyncWebServerRequest *request)
+    {
+        /*
+        E.g. For a Switch device with four controllable switches, the DeviceState property names would be:
+        •GetSwitch0, GetSwitch1, GetSwitch2, GetSwitch3
+        •GetSwitchValue0, GetSwitchValue1, GetSwitchValue2, GetSwitchValue3
+        •StateChangeComplete0, StateChangeComplete1, StateChangeComplete2, StateChangeComplete3
+        timestamp
+        */
+
+        DBG_DEVICE_GET_DEVICESTATE
+        _service_counter++;
+        uint32_t client_idx = 0;
+        char _state[2048], _tmp_str[64];
+        _alpaca_server->RspStatusClear(_rsp_status);
+
+        if ((client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kStrict)) == 0)
+            MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
+
+        strcpy(_state, "{");
+        for (uint32_t i = 0; i < _max_switch_devices; i++)
+        {
+            snprintf(_tmp_str, sizeof(_tmp_str),"\"XXXXXX\" : %i,",
+        }
+        
+        snprintf(_state, sizeof(_state), "{\"ShutterStatus\" : %i,\"Slewing\" : %s,\"timestamp\" : %lu}", (int)_shutter_state, (_slewing ? "true":"false"), millis());
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, _state, JsonValue_t::kAsJsonStringValue);
+        DBG_END
+        return;
+
+    mycatch:
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status);
+        DBG_END
     }
 
     void AlpacaSwitch::_alpacaGetMaxSwitch(AsyncWebServerRequest *request)

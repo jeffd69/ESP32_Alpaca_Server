@@ -31,19 +31,24 @@ private:
     uint32_t _max_switch_devices = 0;
     SwitchDevice_t *_p_switch_devices;
 
-    void _alpacaGetMaxSwitch(AsyncWebServerRequest *request);
+    void _alpacaGetCanAsync(AsyncWebServerRequest *request);                // V3
+    void _alpacaPutCancelAsync(AsyncWebServerRequest *request);             // V3
     void _alpacaGetCanWrite(AsyncWebServerRequest *request);
     void _alpacaGetSwitch(AsyncWebServerRequest *request);
     void _alpacaGetSwitchDescription(AsyncWebServerRequest *request);
     void _alpacaGetSwitchName(AsyncWebServerRequest *request);
     void _alpacaGetSwitchValue(AsyncWebServerRequest *request);
-    void _alpacaGetMinSwitchValue(AsyncWebServerRequest *request);
     void _alpacaGetMaxSwitchValue(AsyncWebServerRequest *request);
-    void _alpacaGetSwitchStep(AsyncWebServerRequest *request);
-
+    void _alpacaGetMinSwitchValue(AsyncWebServerRequest *request);
+    void _alpacaPutSetAsync(AsyncWebServerRequest *request);                // V3
+    void _alpacaPutSetAsyncValue(AsyncWebServerRequest *request);           // V3
     void _alpacaPutSetSwitch(AsyncWebServerRequest *request);
     void _alpacaPutSetSwitchName(AsyncWebServerRequest *request);
     void _alpacaPutSetSwitchValue(AsyncWebServerRequest *request);
+    void _alpacaGetStateChangeComplete(AsyncWebServerRequest *request);     // V3
+    void _alpacaGetSwitchStep(AsyncWebServerRequest *request);
+    void _alpacaGetDeviceState(AsyncWebServerRequest *request);             // V3
+    void _alpacaGetMaxSwitch(AsyncWebServerRequest *request);
 
     // private helpers
     bool _getAndCheckId(AsyncWebServerRequest *request, uint32_t &id, Spelling_t spelling);

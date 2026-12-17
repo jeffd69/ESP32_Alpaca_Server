@@ -83,7 +83,7 @@
         if ((client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kStrict)) == 0)
             MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
 
-        snprintf(_state, sizeof(_state), "{\"ShutterStatus\":%i,\"Slewing\":%s,\"timestamp\":%lu}", (int)_shutter_state, (_slewing ? "true":"false"), millis());
+        snprintf(_state, sizeof(_state), "{\"ShutterStatus\" : %i,\"Slewing\" : %s,\"timestamp\" : %lu}", (int)_shutter_state, (_slewing ? "true":"false"), millis());
         _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, _state, JsonValue_t::kAsJsonStringValue);
         DBG_END
         return;

@@ -14,6 +14,8 @@ private:
 
   void _alpacaGetIsSafe(AsyncWebServerRequest *request);
 
+  void _alpacaGetDeviceState(AsyncWebServerRequest *request);
+
   // virtual instance specific methods
   virtual const char* const _getFirmwareVersion() { return "-"; };  
   virtual const bool _getIsSafe() = 0;
