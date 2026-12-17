@@ -68,13 +68,12 @@
         this->createCallBack(LHF(_alpacaGetSlaved ), HTTP_GET, "slaved");
         this->createCallBack(LHF(_alpacaPutSlaved ), HTTP_PUT, "slaved");
         this->createCallBack(LHF(_alpacaGetSlewing ), HTTP_GET, "slewing");
-
-        this->createCallBack(LHF(_alpacaGetDeviceState ), HTTP_GET, "devicestate");
+        this->createCallBack(LHF(_alpacaGetDeviceState ), HTTP_GET, "devicestate");         // V3
     }
 
     void AlpacaDome::_alpacaGetDeviceState(AsyncWebServerRequest *request)
     {
-        DBG_DEVICE_GET_DEVICESTATE
+        DBG_DOME_GET_DEVICESTATE
         _service_counter++;
         uint32_t client_idx = 0;
         char _state[512];
@@ -83,7 +82,10 @@
         if ((client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kStrict)) == 0)
             MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
 
-        snprintf(_state, sizeof(_state), "{\"ShutterStatus\" : %i,\"Slewing\" : %s,\"timestamp\" : %lu}", (int)_shutter_state, (_slewing ? "true":"false"), millis());
+        if( false == _getDeviceState(_state, sizeof(_state))) {
+            MYTHROW_RspStatusDriverError( request, _rsp_status, "Dome DeviceState returned an error" );
+        }
+
         _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, _state, JsonValue_t::kAsJsonStringValue);
         DBG_END
         return;

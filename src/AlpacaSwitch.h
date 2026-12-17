@@ -59,13 +59,15 @@ private:
     virtual const char* const _getFirmwareVersion() { return "-"; };    
     virtual const bool _writeSwitchValue(uint32_t id, double value) = 0;
 
+    virtual const bool _getDeviceState(char *buffer, int size) = 0;		                        // must be implemented in switch.cpp
+
 protected:
     AlpacaSwitch(uint32_t num_of_switch_devices = 8);
     void Begin();
     void RegisterCallbacks();
 
     const size_t GetMaxSwitch() { return _max_switch_devices; };
-    // geter id has to be correct!
+    // getter id has to be correct!
     const bool GetSwitchInitBySetup(uint32_t id) { return _p_switch_devices[id < _max_switch_devices ? id : 0].init_by_setup; };   
     const bool GetSwitchCanWrite(uint32_t id) { return _p_switch_devices[id < _max_switch_devices ? id : 0].can_write; };
     const char *GetSwitchName(uint32_t id) { return _p_switch_devices[id < _max_switch_devices ? id : 0].name; };

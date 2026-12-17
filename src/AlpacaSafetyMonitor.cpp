@@ -33,7 +33,7 @@
 
     void AlpacaSafetyMonitor::_alpacaGetDeviceState(AsyncWebServerRequest *request)
     {
-        DBG_DEVICE_GET_DEVICESTATE
+        DBG_SAFETYMONITOR_GET_DEVICESTATE
         _service_counter++;
         uint32_t client_idx = 0;
         char _state[512];

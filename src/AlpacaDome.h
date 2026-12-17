@@ -68,11 +68,12 @@ private:
 
     virtual const char* const _getFirmwareVersion() { return "1"; };
 	
-	virtual const bool _putAbort() = 0;		// must be implemented in TSBoard
+	virtual const bool _putAbort() = 0;		                            // must be implemented in dome.cpp
 	virtual const bool _putClose() = 0;
 	virtual const bool _putOpen() = 0;
 	virtual const AlpacaShutterStatus_t _getShutter() = 0;
 	virtual const bool _getSlewing() = 0;
+    virtual const bool _getDeviceState(char *buffer, int size) = 0;	    // must be implemented in switch.cpp
     
 protected:
     AlpacaDome();

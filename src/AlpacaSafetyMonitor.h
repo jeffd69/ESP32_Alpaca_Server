@@ -13,7 +13,6 @@ private:
   bool _is_safe = false;
 
   void _alpacaGetIsSafe(AsyncWebServerRequest *request);
-
   void _alpacaGetDeviceState(AsyncWebServerRequest *request);
 
   // virtual instance specific methods

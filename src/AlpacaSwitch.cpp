@@ -60,21 +60,8 @@
         this->createCallBack(LHF(_alpacaGetStateChangeComplete), HTTP_GET, "statechangecomplete");  // V3
         this->createCallBack(LHF(_alpacaGetSwitchStep), HTTP_GET, "switchstep");
         this->createCallBack(LHF(_alpacaGetDeviceState ), HTTP_GET, "devicestate");                 // V3
-
-        /*
-        E.g. For a Switch device with four controllable switches, the DeviceState property names would be:
-        •GetSwitch0, GetSwitch1, GetSwitch2, GetSwitch3
-        •GetSwitchValue0, GetSwitchValue1, GetSwitchValue2, GetSwitchValue3
-        •StateChangeComplete0, StateChangeComplete1, StateChangeComplete2, StateChangeComplete3
-        timestamp
-        */
-
         this->createCallBack(LHF(_alpacaGetMaxSwitch), HTTP_GET, "maxswitch");
 
-    }
-
-    void AlpacaSwitch::_alpacaGetDeviceState(AsyncWebServerRequest *request)
-    {
         /*
         E.g. For a Switch device with four controllable switches, the DeviceState property names would be:
         •GetSwitch0, GetSwitch1, GetSwitch2, GetSwitch3
@@ -82,45 +69,35 @@
         •StateChangeComplete0, StateChangeComplete1, StateChangeComplete2, StateChangeComplete3
         timestamp
         */
+    }
 
-        DBG_DEVICE_GET_DEVICESTATE
+    void AlpacaSwitch::_alpacaGetCanAsync(AsyncWebServerRequest *request)
+    {
+        DBG_SWITCH_CAN_ASYNC
         _service_counter++;
-        uint32_t client_idx = 0;
-        char _state[2048], _tmp_str[64];
         _alpaca_server->RspStatusClear(_rsp_status);
-
-        if ((client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kStrict)) == 0)
+        uint32_t client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kIgnoreCase);
+        if (client_idx == 0)
             MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
 
-        strcpy(_state, "{");
-        for (uint32_t i = 0; i < _max_switch_devices; i++)
-        {
-            snprintf(_tmp_str, sizeof(_tmp_str),"\"XXXXXX\" : %i,",
-        }
-        
-        snprintf(_state, sizeof(_state), "{\"ShutterStatus\" : %i,\"Slewing\" : %s,\"timestamp\" : %lu}", (int)_shutter_state, (_slewing ? "true":"false"), millis());
-        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, _state, JsonValue_t::kAsJsonStringValue);
+    mycatch:
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, false);
         DBG_END
-        return;
+    }
+
+    void AlpacaSwitch::_alpacaPutCancelAsync(AsyncWebServerRequest *request)
+    {
+        DBG_SWITCH_CANCEL_ASYNC
+        _service_counter++;
+        _alpaca_server->RspStatusClear(_rsp_status);
+        uint32_t client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kIgnoreCase);
+        if (client_idx == 0)
+        {
+            MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
+        }
 
     mycatch:
         _alpaca_server->Respond(request, _clients[client_idx], _rsp_status);
-        DBG_END
-    }
-
-    void AlpacaSwitch::_alpacaGetMaxSwitch(AsyncWebServerRequest *request)
-    {
-        DBG_SWITCH_GET_MAX_SWITCH
-            _service_counter++;
-        int32_t max_switch_devices = 0;
-        _alpaca_server->RspStatusClear(_rsp_status);
-
-        uint32_t client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kIgnoreCase);
-        if (client_idx > 0)
-        {
-            max_switch_devices = _max_switch_devices; 
-        }
-        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, (int32_t)max_switch_devices);
         DBG_END
     }
 
@@ -135,9 +112,7 @@
         if (client_idx > 0)
         {
             if (_getAndCheckId(request, id, Spelling_t::kIgnoreCase))
-            {
                 can_write = _p_switch_devices[id].can_write;
-            }
         }
         _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, can_write);
         DBG_END
@@ -219,25 +194,6 @@
         DBG_END
     }
 
-    void AlpacaSwitch::_alpacaGetMinSwitchValue(AsyncWebServerRequest *request)
-    {
-        DBG_SWITCH_GET_MIN_SWITCH_VALUE;
-            _service_counter++;
-        _alpaca_server->RspStatusClear(_rsp_status);
-        double min_value = 0.0;
-        uint32_t id = 0;
-        uint32_t client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kIgnoreCase);
-        if (client_idx > 0)
-        {
-            if (_getAndCheckId(request, id, Spelling_t::kIgnoreCase))
-            {
-                min_value = _p_switch_devices[id].min_value;
-            }
-        }
-        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, min_value);
-        DBG_END
-    }
-
     void AlpacaSwitch::_alpacaGetMaxSwitchValue(AsyncWebServerRequest *request)
     {
         DBG_SWITCH_GET_MAX_SWITCH_VALUE;
@@ -257,29 +213,63 @@
         DBG_END
     }
 
-    void AlpacaSwitch::_alpacaGetSwitchStep(AsyncWebServerRequest *request)
+    void AlpacaSwitch::_alpacaGetMinSwitchValue(AsyncWebServerRequest *request)
     {
-        DBG_SWITCH_GET_SWITCH_STEP;
+        DBG_SWITCH_GET_MIN_SWITCH_VALUE;
             _service_counter++;
         _alpaca_server->RspStatusClear(_rsp_status);
-        double step = 0.0;
+        double min_value = 0.0;
         uint32_t id = 0;
         uint32_t client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kIgnoreCase);
         if (client_idx > 0)
         {
             if (_getAndCheckId(request, id, Spelling_t::kIgnoreCase))
             {
-                step = _p_switch_devices[id].step;
+                min_value = _p_switch_devices[id].min_value;
             }
         }
-        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, step);
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, min_value);
+        DBG_END
+    }
+
+    void AlpacaSwitch::_alpacaPutSetAsync(AsyncWebServerRequest *request)
+    {
+        DBG_SWITCH_PUT_SET_ASYNC;
+        _service_counter++;
+        _alpaca_server->RspStatusClear(_rsp_status);
+
+        uint32_t client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kIgnoreCase);
+        if (client_idx == 0)
+            MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
+        
+        MYTHROW_RspStatusCommandNotImplemented(request, _rsp_status, client_idx );
+
+    mycatch:
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status);
+        DBG_END
+    }
+
+    void AlpacaSwitch::_alpacaPutSetAsyncValue(AsyncWebServerRequest *request)
+    {
+        DBG_SWITCH_PUT_SET_ASYNC_VALUE;
+        _service_counter++;
+        _alpaca_server->RspStatusClear(_rsp_status);
+
+        uint32_t client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kIgnoreCase);
+        if (client_idx == 0)
+            MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
+        
+        MYTHROW_RspStatusCommandNotImplemented(request, _rsp_status, client_idx );
+
+    mycatch:
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status);
         DBG_END
     }
 
     void AlpacaSwitch::_alpacaPutSetSwitch(AsyncWebServerRequest *request)
     {
         DBG_SWITCH_PUT_SET_SWITCH;
-            _service_counter++;
+        _service_counter++;
         _alpaca_server->RspStatusClear(_rsp_status);
         uint32_t id = 0;
         bool bool_value;
@@ -411,6 +401,92 @@
         DBG_END
     };
 
+    void AlpacaSwitch::_alpacaGetStateChangeComplete(AsyncWebServerRequest *request)
+    {
+        DBG_SWITCH_GET_CHANGE_STATE;
+        _service_counter++;
+        _alpaca_server->RspStatusClear(_rsp_status);
+
+        uint32_t client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kIgnoreCase);
+        if (client_idx == 0)
+            MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
+        
+        MYTHROW_RspStatusCommandNotImplemented(request, _rsp_status, client_idx );
+
+    mycatch:
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status);
+        DBG_END
+    }
+
+    void AlpacaSwitch::_alpacaGetSwitchStep(AsyncWebServerRequest *request)
+    {
+        DBG_SWITCH_GET_SWITCH_STEP;
+            _service_counter++;
+        _alpaca_server->RspStatusClear(_rsp_status);
+        double step = 0.0;
+        uint32_t id = 0;
+        uint32_t client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kIgnoreCase);
+        if (client_idx > 0)
+        {
+            if (_getAndCheckId(request, id, Spelling_t::kIgnoreCase))
+            {
+                step = _p_switch_devices[id].step;
+            }
+        }
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, step);
+        DBG_END
+    }
+
+    void AlpacaSwitch::_alpacaGetDeviceState(AsyncWebServerRequest *request)
+    {
+        /*
+        E.g. For a Switch device with four controllable switches, the DeviceState property names would be:
+        •GetSwitch0, GetSwitch1, GetSwitch2, GetSwitch3
+        •GetSwitchValue0, GetSwitchValue1, GetSwitchValue2, GetSwitchValue3
+        •StateChangeComplete0, StateChangeComplete1, StateChangeComplete2, StateChangeComplete3
+        timestamp
+        */
+
+        DBG_SWITCH_GET_DEVICESTATE
+        _service_counter++;
+        uint32_t client_idx = 0;
+        char _state[2048];
+        _alpaca_server->RspStatusClear(_rsp_status);
+
+        if ((client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kStrict)) == 0)
+            MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
+
+        if( false == _getDeviceState(_state, sizeof(_state))) {
+            MYTHROW_RspStatusDriverError( request, _rsp_status, "Switch DeviceState returned an error" );
+        }
+        
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, _state, JsonValue_t::kAsJsonStringValue);
+        DBG_END
+        return;
+
+    mycatch:
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status);
+        DBG_END
+    }
+
+    void AlpacaSwitch::_alpacaGetMaxSwitch(AsyncWebServerRequest *request)
+    {
+        DBG_SWITCH_GET_MAX_SWITCH
+            _service_counter++;
+        int32_t max_switch_devices = 0;
+        _alpaca_server->RspStatusClear(_rsp_status);
+
+        uint32_t client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kIgnoreCase);
+        if (client_idx > 0)
+        {
+            max_switch_devices = _max_switch_devices; 
+        }
+        _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, (int32_t)max_switch_devices);
+        DBG_END
+    }
+
+    // *********************************** helper functions ***************************************
+
     bool AlpacaSwitch::_getAndCheckId(AsyncWebServerRequest *request, uint32_t &id, Spelling_t spelling)
     {
         const char k_id[] = "Id";
@@ -477,4 +553,5 @@
         }
         return false;
     };
-#endif
+
+    #endif
