@@ -59,7 +59,7 @@
         this->createCallBack(LHF(_alpacaPutSetSwitchValue), HTTP_PUT, "setswitchvalue");
         this->createCallBack(LHF(_alpacaGetStateChangeComplete), HTTP_GET, "statechangecomplete");  // V3
         this->createCallBack(LHF(_alpacaGetSwitchStep), HTTP_GET, "switchstep");
-        this->createCallBack(LHF(_alpacaGetDeviceState ), HTTP_GET, "devicestate");                 // V3
+        this->createCallBack(LHF(_alpacaGetSwitchDeviceState ), HTTP_GET, "devicestate");                 // V3
         this->createCallBack(LHF(_alpacaGetMaxSwitch), HTTP_GET, "maxswitch");
 
         /*
@@ -437,7 +437,7 @@
         DBG_END
     }
 
-    void AlpacaSwitch::_alpacaGetDeviceState(AsyncWebServerRequest *request)
+    void AlpacaSwitch::_alpacaGetSwitchDeviceState(AsyncWebServerRequest *request)
     {
         /*
         E.g. For a Switch device with four controllable switches, the DeviceState property names would be:
@@ -456,7 +456,7 @@
         if ((client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kStrict)) == 0)
             MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
 
-        if( false == _getDeviceState(_state, sizeof(_state))) {
+        if( false == _getSwitchDeviceState(_state, sizeof(_state))) {
             MYTHROW_RspStatusDriverError( request, _rsp_status, "Switch DeviceState returned an error" );
         }
         

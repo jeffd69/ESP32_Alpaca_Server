@@ -51,7 +51,7 @@ private:
 	void _alpacaPutSlaved(AsyncWebServerRequest *request);
 	void _alpacaGetSlewing(AsyncWebServerRequest *request);
 
-    void _alpacaGetDeviceState(AsyncWebServerRequest *request);
+    void _alpacaGetDomeDeviceState(AsyncWebServerRequest *request);
 
 #ifdef ALPACA_DOME_PUT_ACTION_IMPLEMENTED
     void AlpacaPutAction(AsyncWebServerRequest *request);
@@ -73,7 +73,7 @@ private:
 	virtual const bool _putOpen() = 0;
 	virtual const AlpacaShutterStatus_t _getShutter() = 0;
 	virtual const bool _getSlewing() = 0;
-    virtual const bool _getDeviceState(char *buffer, int size) = 0;	    // must be implemented in switch.cpp
+    virtual const bool _getDomeDeviceState(char *buffer, int size) = 0;	    // must be implemented in dome.cpp
     
 protected:
     AlpacaDome();

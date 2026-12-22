@@ -68,10 +68,10 @@
         this->createCallBack(LHF(_alpacaGetSlaved ), HTTP_GET, "slaved");
         this->createCallBack(LHF(_alpacaPutSlaved ), HTTP_PUT, "slaved");
         this->createCallBack(LHF(_alpacaGetSlewing ), HTTP_GET, "slewing");
-        this->createCallBack(LHF(_alpacaGetDeviceState ), HTTP_GET, "devicestate");         // V3
+        this->createCallBack(LHF(_alpacaGetDomeDeviceState ), HTTP_GET, "devicestate");         // V3
     }
 
-    void AlpacaDome::_alpacaGetDeviceState(AsyncWebServerRequest *request)
+    void AlpacaDome::_alpacaGetDomeDeviceState(AsyncWebServerRequest *request)
     {
         DBG_DOME_GET_DEVICESTATE
         _service_counter++;
@@ -82,7 +82,7 @@
         if ((client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kStrict)) == 0)
             MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
 
-        if( false == _getDeviceState(_state, sizeof(_state))) {
+        if( false == _getDomeDeviceState(_state, sizeof(_state))) {
             MYTHROW_RspStatusDriverError( request, _rsp_status, "Dome DeviceState returned an error" );
         }
 

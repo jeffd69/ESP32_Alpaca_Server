@@ -47,7 +47,7 @@ private:
     void _alpacaPutSetSwitchValue(AsyncWebServerRequest *request);
     void _alpacaGetStateChangeComplete(AsyncWebServerRequest *request);     // V3
     void _alpacaGetSwitchStep(AsyncWebServerRequest *request);
-    void _alpacaGetDeviceState(AsyncWebServerRequest *request);             // V3
+    void _alpacaGetSwitchDeviceState(AsyncWebServerRequest *request);             // V3
     void _alpacaGetMaxSwitch(AsyncWebServerRequest *request);
 
     // private helpers
@@ -59,7 +59,7 @@ private:
     virtual const char* const _getFirmwareVersion() { return "-"; };    
     virtual const bool _writeSwitchValue(uint32_t id, double value) = 0;
 
-    virtual const bool _getDeviceState(char *buffer, int size) = 0;		                        // must be implemented in switch.cpp
+    virtual const bool _getSwitchDeviceState(char *buffer, int size) = 0;		                        // must be implemented in switch.cpp
 
 protected:
     AlpacaSwitch(uint32_t num_of_switch_devices = 8);

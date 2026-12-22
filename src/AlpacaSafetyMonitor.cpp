@@ -31,7 +31,7 @@
 
     };
 
-    void AlpacaSafetyMonitor::_alpacaGetDeviceState(AsyncWebServerRequest *request)
+    void AlpacaSafetyMonitor::_alpacaGetSafeMonDeviceState(AsyncWebServerRequest *request)
     {
         DBG_SAFETYMONITOR_GET_DEVICESTATE
         _service_counter++;
@@ -42,7 +42,10 @@
         if ((client_idx = checkClientDataAndConnection(request, client_idx, Spelling_t::kStrict)) == 0)
             MYTHROW_RspStatusClientIDInvalid( request, _rsp_status, client_idx );
 
-        snprintf(_state, sizeof(_state), "{\"IsSafe\" : %s,\"timestamp\" : %lu}", (_getIsSafe() ? "true":"false"), millis());
+        if( false == _getSafeMonDeviceState(_state, sizeof(_state))) {
+            MYTHROW_RspStatusDriverError( request, _rsp_status, "SafetyMonitor DeviceState returned an error" );
+        }
+
         _alpaca_server->Respond(request, _clients[client_idx], _rsp_status, _state, JsonValue_t::kAsJsonStringValue);
         DBG_END
         return;

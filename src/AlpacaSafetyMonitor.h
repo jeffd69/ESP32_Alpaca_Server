@@ -13,11 +13,12 @@ private:
   bool _is_safe = false;
 
   void _alpacaGetIsSafe(AsyncWebServerRequest *request);
-  void _alpacaGetDeviceState(AsyncWebServerRequest *request);
+  void _alpacaGetSafeMonDeviceState(AsyncWebServerRequest *request);
 
   // virtual instance specific methods
   virtual const char* const _getFirmwareVersion() { return "-"; };  
   virtual const bool _getIsSafe() = 0;
+  virtual const bool _getSafeMonDeviceState(char *buffer, int size) = 0;	    // must be implemented in safemon.cpp
 
 protected:
   // Interface for specific implementation
