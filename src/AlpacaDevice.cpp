@@ -121,7 +121,7 @@ void AlpacaDevice::AlpacaPutDisconnect(AsyncWebServerRequest *request)
     uint32_t client_idx = 0;
     uint32_t client_id = 0;
     uint32_t client_transaction_id = 0;
-    boolean disconnect = false;
+    //boolean disconnect = false;
     bool already_connected = false;
     bool to_many_clients_connected = false;
     bool client_not_found = false;
@@ -133,28 +133,31 @@ void AlpacaDevice::AlpacaPutDisconnect(AsyncWebServerRequest *request)
 
     bool get_client_id = _alpaca_server->GetParam(request, "ClientID", client_id, Spelling_t::kStrict);
     bool get_client_transaction_id = _alpaca_server->GetParam(request, "ClientTransactionID", client_transaction_id, Spelling_t::kStrict);
-    bool get_disconnect = _alpaca_server->GetParam(request, "Disconnected", disconnect, Spelling_t::kStrict); // check 'Disconnect'
+    //bool get_disconnect = _alpaca_server->GetParam(request, "Disconnected", disconnect, Spelling_t::kStrict); // check 'Disconnect'
 
-    if (get_client_id == true && get_client_transaction_id == true && client_id > 0 && client_transaction_id > 0 && get_disconnect == true)
+    if (get_client_id == true && get_client_transaction_id == true && client_id > 0 && client_transaction_id > 0) // && get_disconnect == true)
     {
-        if (disconnect) // names and values correct - try to connectd
+        //if (disconnect) // names and values correct - try to connectd
+        //{
+        for (int i = 1; i <= kAlpacaMaxClients; i++) // search client to disconnect
         {
-            for (int i = 1; i <= kAlpacaMaxClients; i++) // search client to disconnect
+            if (_clients[i].client_id == client_id) // disconnect
             {
-                if (_clients[i].client_id == client_id) // disconnect
-                {
-                    _clients[i].client_id = 0;
-                    _clients[i].client_transaction_id = 0;
-                    _clients[i].time_ms = 0;
-                    _clients[i].max_service_time_ms = 0;
-                    disconnect_ok = true;
-                    break;
-                }
+                _clients[i].client_id = 0;
+                _clients[i].client_transaction_id = 0;
+                _clients[i].time_ms = 0;
+                _clients[i].max_service_time_ms = 0;
+                disconnect_ok = true;
+                break;
             }
-
-            if (disconnect_ok == false) // client not found
-                client_not_found = true;
         }
+
+        if (disconnect_ok == false){         // client not found
+            client_not_found = true;
+            MYTHROW_RspStatusClientIDNotFound(request, _rsp_status);
+        }
+        //}
+
         _clients[client_idx].client_id = (get_client_id == true) ? (uint32_t)client_id : 0;
         _clients[client_idx].client_transaction_id = (get_client_transaction_id == true) ? (uint32_t)client_transaction_id : 0;
         _clients[client_idx].time_ms = millis();
@@ -182,8 +185,8 @@ void AlpacaDevice::AlpacaPutDisconnect(AsyncWebServerRequest *request)
         if (client_transaction_id <= 0)
             MYTHROW_RspStatusClientTransactionIDInvalid(request, _rsp_status, client_transaction_id);
 
-        if (get_disconnect == false) // check 'Disconnected' failed
-            MYTHROW_RspStatusParameterNotFound(request, _rsp_status, "Connected");
+        //if (get_disconnect == false) // check 'Disconnected' failed
+        //    MYTHROW_RspStatusParameterNotFound(request, _rsp_status, "Connected");
     }
 
 mycatch: // empty;
@@ -201,7 +204,7 @@ void AlpacaDevice::AlpacaPutConnect(AsyncWebServerRequest *request)
     uint32_t client_idx = 0;
     uint32_t client_id = 0;
     uint32_t client_transaction_id = 0;
-    boolean connect = false;
+    //boolean connect = false;
     bool already_connected = false;
     bool to_many_clients_connected = false;
     bool connect_ok = false;
@@ -212,36 +215,36 @@ void AlpacaDevice::AlpacaPutConnect(AsyncWebServerRequest *request)
 
     bool get_client_id = _alpaca_server->GetParam(request, "ClientID", client_id, Spelling_t::kStrict);
     bool get_client_transaction_id = _alpaca_server->GetParam(request, "ClientTransactionID", client_transaction_id, Spelling_t::kStrict);
-    bool get_connected = _alpaca_server->GetParam(request, "Connect", connect, Spelling_t::kStrict); // check 'Connect'
+    //bool get_connected = _alpaca_server->GetParam(request, "Connect", connect, Spelling_t::kStrict); // check 'Connect'
 
-    if (get_client_id == true && get_client_transaction_id == true && client_id > 0 && client_transaction_id > 0 && get_connected == true)
+    if (get_client_id == true && get_client_transaction_id == true && client_id > 0 && client_transaction_id > 0) // && get_connected == true)
     {
-        if (connect) // names and values correct - try to connect
+        //if (connect) // names and values correct - try to connect
+        //{
+        for (int i = 1; i <= kAlpacaMaxClients; i++)
         {
-            for (int i = 1; i <= kAlpacaMaxClients; i++)
+            if (_clients[i].client_id == client_id)
             {
-                if (_clients[i].client_id == client_id)
-                {
-                    already_connected = true; // already connected
-                    break;
-                }
+                already_connected = true; // already connected
+                break;
             }
-
-            for (int i = 1; i <= kAlpacaMaxClients; i++) // search empty client slot
-            {
-                if (_clients[i].client_id == 0) // connect
-                {
-                    client_idx = i;
-                    connect_ok = true;
-                    if (GetNumberOfConnectedClients() == 0) // if the first client attached
-                        _service_counter = 0;
-                    break;
-                }
-            }
-
-            if (connect_ok == false)
-                to_many_clients_connected = true; // to manny clients connected
         }
+
+        for (int i = 1; i <= kAlpacaMaxClients; i++) // search empty client slot
+        {
+            if (_clients[i].client_id == 0) // connect
+            {
+                client_idx = i;
+                connect_ok = true;
+                if (GetNumberOfConnectedClients() == 0) // if the first client attached
+                    _service_counter = 0;
+                break;
+            }
+        }
+
+        if (connect_ok == false)
+            to_many_clients_connected = true; // to manny clients connected
+        //}
        
         _clients[client_idx].client_id = (get_client_id == true) ? (uint32_t)client_id : 0;
         _clients[client_idx].client_transaction_id = (get_client_transaction_id == true) ? (uint32_t)client_transaction_id : 0;
@@ -270,8 +273,8 @@ void AlpacaDevice::AlpacaPutConnect(AsyncWebServerRequest *request)
         if (client_transaction_id <= 0)
             MYTHROW_RspStatusClientTransactionIDInvalid(request, _rsp_status, client_transaction_id);
 
-        if (get_connected == false) // check 'Connect'
-            MYTHROW_RspStatusParameterNotFound(request, _rsp_status, "Connect");
+        //if (get_connected == false) // check 'Connect'
+        //    MYTHROW_RspStatusParameterNotFound(request, _rsp_status, "Connect");
     }
 
 mycatch: // empty;
