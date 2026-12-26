@@ -126,6 +126,7 @@ void AlpacaDevice::AlpacaPutDisconnect(AsyncWebServerRequest *request)
     bool to_many_clients_connected = false;
     bool client_not_found = false;
     bool disconnect_ok = false;
+    _isconnecting = true;
 
     _clients[0].client_id = 0;
     _clients[0].client_transaction_id = 0;
@@ -192,6 +193,7 @@ void AlpacaDevice::AlpacaPutDisconnect(AsyncWebServerRequest *request)
 mycatch: // empty;
 
     _alpaca_server->Respond(request, _clients[client_idx], _rsp_status);
+    _isconnecting = false;
     DBG_END
 }
 
@@ -280,6 +282,7 @@ void AlpacaDevice::AlpacaPutConnect(AsyncWebServerRequest *request)
 mycatch: // empty;
 
     _alpaca_server->Respond(request, _clients[client_idx], _rsp_status);
+    _isconnecting = false;
     DBG_END
 }
 

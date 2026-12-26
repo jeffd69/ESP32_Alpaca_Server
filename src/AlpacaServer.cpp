@@ -205,8 +205,8 @@ void AlpacaServer::RegisterCallbacks()
 
     // ServeStatic settings
     {
-        const char url[] = "/favicon.ico";
-        const char path[] = "/favicon.ico";
+        const char url[] = "/www/favicon.ico";
+        const char path[] = "/www/favicon.ico";
         SLOG_INFO_PRINTF("REGISTER serveStatic url=%s fs=LittleFS path=%s\n", url, path);
         getServerTCP()->serveStatic(url, LittleFS, path).setCacheControl("max-age=600");
     }    
@@ -617,7 +617,12 @@ bool AlpacaServer::LoadSettings()
         SLOG_WARNING_PRINTF("LittleFS: %s could not open\n", kAlpacaSettingsPath);
         return false;
     }
+    //SLOG_INFO_PRINTF("B Heap libera: %u bytes | Blocco contiguo max: %u bytes\n", ESP.getFreeHeap(),  ESP.getMaxAllocHeap());
+
     DeserializationError error = deserializeJson(doc, file);
+
+    //SLOG_INFO_PRINTF("A Heap libera: %u bytes | Blocco contiguo max: %u bytes\n", ESP.getFreeHeap(), ESP.getMaxAllocHeap());
+
     JsonObject root = doc.as<JsonObject>();
     file.close();
     if (error)
